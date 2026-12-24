@@ -1,0 +1,28 @@
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Raw large datasets & duplicate archives (trained models live in models/)
+Email_Clean (1).csv.gz
+sms_spam_collection.zip
+spam_models.zip
+
+# Frontend dependencies & build output
+frontend/node_modules/
+frontend/dist/
+
+# Environment & secrets
+.env
+.env.*
+
+# OS / Editor
+.DS_Store
+.vscode/
+.idea/
+*.log

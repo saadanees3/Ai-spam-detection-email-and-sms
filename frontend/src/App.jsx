@@ -1,5 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import {
+  loadMetadata,
+  predictBatchLocal,
+  predictLocal,
+} from "./spamEngine.js";
+import {
   Activity,
   AlertTriangle,
   BarChart3,
@@ -186,14 +191,24 @@ export default function App() {
   useEffect(() => {
     async function bootstrap() {
       try {
-        const [hRes, mRes] = await Promise.all([
-          fetch("/api/health"),
-          fetch("/api/metrics"),
-        ]);
-        if (hRes.ok) setHealth(await hRes.json());
-        if (mRes.ok) setMetrics(await mRes.json());
+        const meta = await loadMetadata();
+        setMetrics(meta);
+        setHealth({
+          status: "ok",
+          models_loaded: Object.keys(meta.models || {}),
+          engine: "In-Browser ML",
+        });
       } catch {
-        setHealth({ status: "offline" });
+        try {
+          const [hRes, mRes] = await Promise.all([
+            fetch("/api/health"),
+            fetch("/api/metrics"),
+          ]);
+          if (hRes.ok) setHealth(await hRes.json());
+          if (mRes.ok) setMetrics(await mRes.json());
+        } catch {
+          setHealth({ status: "offline" });
+        }
       }
     }
     bootstrap();
@@ -247,13 +262,7 @@ export default function App() {
     setLoading(true);
     setError("");
     try {
-      const res = await fetch("/api/predict", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text, mode }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.detail || "Prediction failed");
+      const data = await predictLocal(text, mode);
       setResult(data);
       setScannedText(text.trim());
       setHistory((prev) => [
@@ -290,13 +299,7 @@ export default function App() {
     setBatchLoading(true);
     setBatchError("");
     try {
-      const res = await fetch("/api/predict-batch", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ items: lines.slice(0, 50), mode: batchMode }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.detail || "Batch scan failed");
+      const data = await predictBatchLocal(lines.slice(0, 50), batchMode);
       setBatchResult(data);
       setBatchFilter("all");
     } catch (err) {

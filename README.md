@@ -3,8 +3,8 @@ title: ShieldAI Spam Detector
 emoji: 🛡️
 colorFrom: blue
 colorTo: purple
-sdk: docker
-app_port: 7860
+sdk: static
+app_file: frontend/dist/index.html
 ---
 
 # ShieldAI — AI Email & SMS Spam Detection Dashboard

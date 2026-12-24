@@ -1,3 +1,12 @@
+---
+title: ShieldAI Spam Detector
+emoji: 🛡️
+colorFrom: blue
+colorTo: purple
+sdk: docker
+app_port: 7860
+---
+
 # ShieldAI — AI Email & SMS Spam Detection Dashboard
 
 Full-stack AI spam detection web application powered by **FastAPI**, **scikit-learn**, and a **React (Vite)** threat-intelligence dashboard.
